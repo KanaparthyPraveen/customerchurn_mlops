@@ -1,23 +1,43 @@
-from fastapi import FastAPI, Response
-from fastapi.responses import FileResponse
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
 from pathlib import Path
 import os
 import sys
-import joblib
-import uvicorn
-import webbrowser
-import threading
-import pandas as pd
+import subprocess
 
 # ==========================================
 # PROJECT PATHS
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE_DIR))
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
+# =========================================================================
+# VIRTUAL ENVIRONMENT AUTO-DETECTION & FALLBACK
+# =========================================================================
+try:
+    from fastapi import FastAPI, Response
+    from fastapi.responses import FileResponse
+    from fastapi.middleware.cors import CORSMiddleware
+    from pydantic import BaseModel
+    import joblib
+    import uvicorn
+    import pandas as pd
+except ModuleNotFoundError:
+    venv_win = BASE_DIR / ".venv" / "Scripts" / "python.exe"
+    venv_unix = BASE_DIR / ".venv" / "bin" / "python"
+    venv_python = venv_win if venv_win.exists() else (venv_unix if venv_unix.exists() else None)
+
+    current_python = Path(sys.executable).resolve()
+    if venv_python and current_python != venv_python.resolve():
+        result = subprocess.run([str(venv_python), str(BASE_DIR / "app" / "main.py")] + sys.argv[1:])
+        sys.exit(result.returncode)
+
+    print("\nERROR: Required packages (fastapi, uvicorn, etc.) are not installed.")
+    print("Please activate your virtual environment: .\\.venv\\Scripts\\Activate.ps1\n")
+    sys.exit(1)
+
+import webbrowser
+import threading
 from src.preprocessing import preprocess_features
 
 FRONTEND_DIR = BASE_DIR / "frontend"

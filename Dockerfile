@@ -35,3 +35,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
 
 # Start the unified web application
 CMD ["python", "main.py"]
+
