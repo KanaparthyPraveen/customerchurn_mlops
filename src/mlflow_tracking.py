@@ -1,15 +1,27 @@
 from pathlib import Path
 import sys
+
+project_path = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(project_path))
+
+try:
+    import mlflow
+    import mlflow.sklearn
+except ImportError:
+    print("=" * 60)
+    print("ERROR: MLflow is not installed in your current environment.")
+    print("To run experiment tracking, install development requirements:")
+    print("    pip install -r requirements-dev.txt")
+    print("or:")
+    print("    pip install mlflow")
+    print("=" * 60)
+    sys.exit(1)
+
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import GradientBoostingClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score
-import mlflow
-import mlflow.sklearn
-
-project_path = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(project_path))
 
 from src.preprocessing import load_and_preprocess_data
 

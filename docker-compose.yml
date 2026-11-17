@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    container_name: customer_churn_app
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - NO_BROWSER=1
+    restart: unless-stopped

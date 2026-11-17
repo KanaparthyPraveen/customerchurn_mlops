@@ -1,8 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
+import os
 import sys
 import joblib
 import uvicorn
@@ -55,6 +56,9 @@ app.add_middleware(
 # LOAD MODEL
 # ==========================================
 
+if not MODEL_PATH.exists():
+    raise FileNotFoundError(f"Model file not found at: {MODEL_PATH}")
+
 model = joblib.load(MODEL_PATH)
 
 
@@ -76,8 +80,9 @@ class CustomerData(BaseModel):
 # ==========================================
 
 @app.get("/")
+@app.get("/index.html")
 def home():
-    return FileResponse(INDEX_PATH)
+    return FileResponse(str(INDEX_PATH), media_type="text/html")
 
 
 # ==========================================
@@ -87,7 +92,7 @@ def home():
 @app.get("/prediction")
 @app.get("/prediction.html")
 def prediction_page():
-    return FileResponse(PREDICTION_PATH)
+    return FileResponse(str(PREDICTION_PATH), media_type="text/html")
 
 
 # ==========================================
@@ -97,7 +102,16 @@ def prediction_page():
 @app.get("/result")
 @app.get("/result.html")
 def result_page():
-    return FileResponse(RESULT_PATH)
+    return FileResponse(str(RESULT_PATH), media_type="text/html")
+
+
+# ==========================================
+# FAVICON (prevent 404 in browser console)
+# ==========================================
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
 
 # ==========================================
@@ -246,12 +260,20 @@ def health_check():
 
 
 # ==========================================
-# RUN APPLICATION
+# RUN APPLICATION (Direct execution)
 # ==========================================
 
 if __name__ == "__main__":
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", 8000))
+
     def open_browser():
-        webbrowser.open("http://127.0.0.1:8000/")
+        if os.environ.get("NO_BROWSER") or os.environ.get("DOCKER_CONTAINER"):
+            return
+        try:
+            webbrowser.open(f"http://localhost:{port}/")
+        except Exception:
+            pass
 
     threading.Timer(1.5, open_browser).start()
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host=host, port=port)

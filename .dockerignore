@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+mlruns
+mlflow.db
+.idea
+.vscode
+Dockerfile*
+docker-compose*
+*.log

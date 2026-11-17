@@ -10,14 +10,35 @@ def test_home():
     assert "Customer Churn" in response.text
 
 
+def test_index_html():
+    response = client.get("/index.html")
+    assert response.status_code == 200
+    assert "Customer Churn" in response.text
+
+
 def test_prediction_page():
     response = client.get("/prediction")
+    assert response.status_code == 200
+
+
+def test_prediction_html_route():
+    response = client.get("/prediction.html")
     assert response.status_code == 200
 
 
 def test_result_page():
     response = client.get("/result")
     assert response.status_code == 200
+
+
+def test_result_html_route():
+    response = client.get("/result.html")
+    assert response.status_code == 200
+
+
+def test_favicon():
+    response = client.get("/favicon.ico")
+    assert response.status_code == 204
 
 
 def test_health():
@@ -62,3 +83,11 @@ def test_predict_unlikely_churn():
     payload = response.json()
     assert payload["prediction"] == 0
     assert payload["risk_percentage"] < 50.0
+
+
+def test_vercel_api_entrypoint():
+    from api.index import app as vercel_app
+    vercel_client = TestClient(vercel_app)
+    response = vercel_client.get("/health")
+    assert response.status_code == 200
+    assert response.json().get("status") == "online"
