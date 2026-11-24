@@ -3,199 +3,463 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prediction Result</title>
+    <title>Customer Churn - Prediction Result</title>
     <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --primary-border: #bfdbfe;
+            --success: #16a34a;
+            --success-bg: #f0fdf4;
+            --success-border: #bbf7d0;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --warning-border: #fde68a;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
         }
 
         body {
-            background-color: #f8f9fa;
-            color: #212529;
+            background-color: var(--slate-50);
+            color: var(--slate-800);
             line-height: 1.5;
-            padding: 40px 20px;
+            padding: 32px 16px 48px;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 680px;
             margin: 0 auto;
-            background: #ffffff;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 32px;
         }
 
-        header {
-            border-bottom: 1px solid #e9ecef;
-            padding-bottom: 16px;
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        header.result-header {
+            border-bottom: 1px solid var(--slate-100);
+            padding-bottom: 18px;
             margin-bottom: 24px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
         }
 
         h1 {
             font-size: 22px;
-            font-weight: 600;
-            color: #111827;
-            margin-bottom: 4px;
+            font-weight: 800;
+            color: var(--slate-900);
+            letter-spacing: -0.3px;
         }
 
         p.subtitle {
-            color: #6c757d;
+            color: var(--slate-500);
             font-size: 14px;
         }
 
-        .result-box {
-            padding: 20px;
-            border-radius: 6px;
+        /* Risk Gauge Card */
+        .risk-gauge-card {
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 1px solid var(--slate-200);
             margin-bottom: 24px;
-            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
 
-        .result-box.churn {
-            background-color: #fff5f5;
-            border-color: #feb2b2;
-            color: #9b1c1c;
+        .risk-gauge-card.risk-high {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
         }
 
-        .result-box.no-churn {
-            background-color: #f0fdf4;
-            border-color: #bbf7d0;
-            color: #166534;
+        .risk-gauge-card.risk-medium {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
         }
 
-        .result-title {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 6px;
+        .risk-gauge-card.risk-low {
+            background: var(--success-bg);
+            border-color: var(--success-border);
         }
 
-        .result-prob {
-            font-size: 15px;
-            font-weight: 500;
+        .gauge-circle {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+            border: 4px solid transparent;
+        }
+
+        .risk-high .gauge-circle { border-color: var(--danger); }
+        .risk-medium .gauge-circle { border-color: var(--warning); }
+        .risk-low .gauge-circle { border-color: var(--success); }
+
+        .gauge-pct {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .risk-high .gauge-pct { color: var(--danger); }
+        .risk-medium .gauge-pct { color: var(--warning); }
+        .risk-low .gauge-pct { color: var(--success); }
+
+        .gauge-sub {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .risk-headline {
+            flex: 1;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .risk-high .risk-badge { background: var(--danger); color: #ffffff; }
+        .risk-medium .risk-badge { background: var(--warning); color: #ffffff; }
+        .risk-low .risk-badge { background: var(--success); color: #ffffff; }
+
+        .risk-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-bottom: 2px;
+        }
+
+        .risk-summary-text {
+            font-size: 13px;
+            color: var(--slate-600);
         }
 
         h2 {
-            font-size: 16px;
-            font-weight: 600;
-            color: #343a40;
-            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--slate-700);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 24px 0 12px;
         }
 
         .details-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 14px;
+            font-size: 13px;
             margin-bottom: 24px;
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
         }
 
         .details-table td {
-            padding: 10px 12px;
-            border-bottom: 1px solid #e9ecef;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .details-table tr:last-child td {
+            border-bottom: none;
         }
 
         .details-table td:first-child {
-            color: #6c757d;
-            width: 50%;
+            color: var(--slate-500);
+            width: 45%;
+            background: var(--slate-50);
+            font-weight: 500;
         }
 
         .details-table td:last-child {
-            font-weight: 500;
-            color: #212529;
+            font-weight: 600;
+            color: var(--slate-900);
         }
 
+        /* Factor List */
+        .factor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .factor-item {
+            background: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .factor-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .factor-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-800);
+        }
+
+        .factor-desc {
+            font-size: 11px;
+            color: var(--slate-500);
+            margin-top: 2px;
+        }
+
+        .impact-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .impact-tag.impact-high {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-border);
+        }
+
+        .impact-tag.impact-medium {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid var(--warning-border);
+        }
+
+        .impact-tag.impact-positive {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+        }
+
+        /* Recommendations */
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .rec-item {
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--slate-800);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .rec-icon {
+            color: var(--primary);
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        /* Buttons */
         .btn-action {
             display: block;
             width: 100%;
-            background-color: #0d6efd;
+            background: var(--primary);
             color: #ffffff;
             text-align: center;
-            padding: 12px;
-            border-radius: 6px;
-            font-size: 15px;
-            font-weight: 500;
+            padding: 13px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
             text-decoration: none;
             border: none;
             cursor: pointer;
             margin-bottom: 10px;
+            transition: background 0.15s ease;
         }
 
         .btn-action:hover {
-            background-color: #0b5ed7;
+            background: var(--primary-hover);
         }
 
         .btn-secondary {
             display: block;
             width: 100%;
-            background-color: #f8f9fa;
-            color: #212529;
+            background: #ffffff;
+            color: var(--slate-700);
             text-align: center;
-            padding: 10px;
-            border-radius: 6px;
+            padding: 12px;
+            border-radius: var(--radius-md);
             font-size: 14px;
+            font-weight: 500;
             text-decoration: none;
-            border: 1px solid #ced4da;
+            border: 1px solid var(--slate-300);
+            transition: all 0.15s ease;
         }
 
         .btn-secondary:hover {
-            background-color: #e9ecef;
+            background: var(--slate-50);
+            border-color: var(--slate-400);
         }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <header>
-            <h1>Prediction Result</h1>
-            <p class="subtitle">Outcome based on trained Machine Learning Model</p>
-        </header>
+        <div class="card">
+            
+            <header class="result-header">
+                <div class="header-top">
+                    <h1>Prediction Assessment</h1>
+                    <a href="/prediction" style="font-size: 13px; color: var(--primary); text-decoration: none; font-weight: 600;">&larr; Back to Form</a>
+                </div>
+                <p class="subtitle">Evaluated by production Gradient Boosting ensemble model</p>
+            </header>
 
-        <div id="resultBox" class="result-box no-churn">
-            <div id="resultTitle" class="result-title">Analyzing...</div>
-            <div id="resultProb" class="result-prob"></div>
+            <!-- Risk Banner -->
+            <div id="riskGaugeCard" class="risk-gauge-card risk-high">
+                <div class="gauge-circle">
+                    <span id="gaugePct" class="gauge-pct">--%</span>
+                    <span class="gauge-sub">Churn Risk</span>
+                </div>
+                <div class="risk-headline">
+                    <span id="riskBadge" class="risk-badge">Evaluating</span>
+                    <div id="riskTitle" class="risk-title">Analyzing profile...</div>
+                    <div id="riskSummary" class="risk-summary-text">Loading inference metadata from session.</div>
+                </div>
+            </div>
+
+            <!-- Risk Drivers -->
+            <h2>Key Risk Factors</h2>
+            <div id="factorList" class="factor-list">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Retention Recommendations -->
+            <h2>Retention Recommendations</h2>
+            <div id="recList" class="rec-list">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Customer Details Summary -->
+            <h2>Submitted Customer Profile</h2>
+            <table class="details-table">
+                <tr>
+                    <td>Gender</td>
+                    <td id="valGender">--</td>
+                </tr>
+                <tr>
+                    <td>Senior Citizen</td>
+                    <td id="valSenior">--</td>
+                </tr>
+                <tr>
+                    <td>Account Tenure</td>
+                    <td id="valTenure">--</td>
+                </tr>
+                <tr>
+                    <td>Monthly Charges</td>
+                    <td id="valCharges">--</td>
+                </tr>
+                <tr>
+                    <td>Contract Type</td>
+                    <td id="valContract">--</td>
+                </tr>
+                <tr>
+                    <td>Internet Service</td>
+                    <td id="valInternet">--</td>
+                </tr>
+            </table>
+
+            <a href="/prediction" class="btn-action">Predict Another Customer &rarr;</a>
+            <a href="/" class="btn-secondary">Return to Dashboard</a>
         </div>
-
-        <h2>Submitted Customer Information</h2>
-        <table class="details-table">
-            <tr>
-                <td>Gender</td>
-                <td id="valGender">--</td>
-            </tr>
-            <tr>
-                <td>Senior Citizen</td>
-                <td id="valSenior">--</td>
-            </tr>
-            <tr>
-                <td>Tenure</td>
-                <td id="valTenure">--</td>
-            </tr>
-            <tr>
-                <td>Monthly Charges</td>
-                <td id="valCharges">--</td>
-            </tr>
-            <tr>
-                <td>Contract</td>
-                <td id="valContract">--</td>
-            </tr>
-            <tr>
-                <td>Internet Service</td>
-                <td id="valInternet">--</td>
-            </tr>
-        </table>
-
-        <a href="/prediction" class="btn-action">Predict Another Customer</a>
-        <a href="/" class="btn-secondary">Back to Home</a>
     </div>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const rawResult = sessionStorage.getItem("churnResult");
-            const rawInput = sessionStorage.getItem("customerInput");
+        document.addEventListener("DOMContentLoaded", async () => {
+            let rawResult = sessionStorage.getItem("churnResult");
+            let rawInput = sessionStorage.getItem("customerInput");
+
+            // Fallback: If page reloaded or opened directly with no sessionStorage, check URL params or generate sample
+            if (!rawResult) {
+                const params = new URLSearchParams(window.location.search);
+                const samplePayload = {
+                    gender: parseInt(params.get("gender")) || 1,
+                    senior_citizen: parseInt(params.get("senior_citizen")) || 0,
+                    tenure: parseInt(params.get("tenure")) || 6,
+                    monthly_charges: parseFloat(params.get("monthly_charges")) || 85.0,
+                    contract: parseInt(params.get("contract")) || 0,
+                    internet_service: parseInt(params.get("internet_service")) || 1
+                };
+
+                try {
+                    const res = await fetch("/predict", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(samplePayload)
+                    });
+                    if (res.ok) {
+                        const fetched = await res.json();
+                        rawResult = JSON.stringify(fetched);
+                        rawInput = JSON.stringify(samplePayload);
+                    }
+                } catch (e) {
+                    console.error("Fallback inference failed:", e);
+                }
+            }
 
             if (!rawResult) {
-                document.getElementById('resultTitle').innerText = "No prediction data found.";
-                document.getElementById('resultProb').innerText = "Please return to the form and submit customer details.";
+                document.getElementById('riskTitle').innerText = "No Prediction Data";
+                document.getElementById('riskSummary').innerText = "Please return to the form and submit customer details.";
                 return;
             }
 
@@ -203,38 +467,84 @@
                 const result = JSON.parse(rawResult);
                 const input = rawInput ? JSON.parse(rawInput) : null;
 
-                const resultBox = document.getElementById('resultBox');
-                const resultTitle = document.getElementById('resultTitle');
-                const resultProb = document.getElementById('resultProb');
-
+                const pct = result.risk_percentage !== undefined ? result.risk_percentage : Math.round((result.probability || 0) * 100);
                 const isChurn = result.prediction === 1 || (result.result && result.result.toLowerCase().includes("likely to churn") && !result.result.toLowerCase().includes("unlikely"));
-                const prob = result.probability !== undefined ? (result.probability * 100).toFixed(1) : null;
 
-                if (isChurn) {
-                    resultBox.className = "result-box churn";
-                    resultTitle.innerText = "Customer is likely to churn";
+                const gaugeCard = document.getElementById('riskGaugeCard');
+                const gaugePct = document.getElementById('gaugePct');
+                const riskBadge = document.getElementById('riskBadge');
+                const riskTitle = document.getElementById('riskTitle');
+                const riskSummary = document.getElementById('riskSummary');
+
+                gaugePct.innerText = pct + '%';
+
+                if (pct >= 65 || isChurn) {
+                    gaugeCard.className = 'risk-gauge-card risk-high';
+                    riskBadge.className = 'risk-badge';
+                    riskBadge.innerText = result.risk_level || 'Critical Risk';
+                    riskTitle.innerText = 'Customer Likely to Churn';
+                    riskSummary.innerText = 'High probability of subscription termination. Recommended immediate intervention.';
+                } else if (pct >= 40) {
+                    gaugeCard.className = 'risk-gauge-card risk-medium';
+                    riskBadge.className = 'risk-badge';
+                    riskBadge.innerText = result.risk_level || 'Elevated Risk';
+                    riskTitle.innerText = 'Moderate Churn Risk';
+                    riskSummary.innerText = 'Customer demonstrates sensitivity to service rates or plan duration.';
                 } else {
-                    resultBox.className = "result-box no-churn";
-                    resultTitle.innerText = "Customer is unlikely to churn";
+                    gaugeCard.className = 'risk-gauge-card risk-low';
+                    riskBadge.className = 'risk-badge';
+                    riskBadge.innerText = result.risk_level || 'Low Risk (Safe)';
+                    riskTitle.innerText = 'Customer Unlikely to Churn';
+                    riskSummary.innerText = 'High customer satisfaction and commitment indicators. Low retention risk.';
                 }
 
-                if (prob !== null) {
-                    resultProb.innerText = `Churn Probability: ${prob}%`;
+                // Render Factors
+                const factorList = document.getElementById('factorList');
+                factorList.innerHTML = '';
+                if (result.risk_factors && result.risk_factors.length > 0) {
+                    result.risk_factors.forEach(f => {
+                        const item = document.createElement('div');
+                        item.className = 'factor-item';
+                        const impactClass = f.impact === 'High' ? 'impact-high' : (f.impact === 'Medium' ? 'impact-medium' : 'impact-positive');
+                        item.innerHTML = `
+                            <div class="factor-info">
+                                <span class="factor-title">${f.title}</span>
+                                <span class="factor-desc">${f.desc}</span>
+                            </div>
+                            <span class="impact-tag ${impactClass}">${f.impact}</span>
+                        `;
+                        factorList.appendChild(item);
+                    });
+                } else {
+                    factorList.innerHTML = '<div style="font-size:13px; color:var(--slate-500);">No negative risk factors identified for this profile.</div>';
                 }
 
+                // Render Recommendations
+                const recList = document.getElementById('recList');
+                recList.innerHTML = '';
+                if (result.recommendations && result.recommendations.length > 0) {
+                    result.recommendations.forEach(r => {
+                        const item = document.createElement('div');
+                        item.className = 'rec-item';
+                        item.innerHTML = `<span class="rec-icon">&check;</span><span>${r}</span>`;
+                        recList.appendChild(item);
+                    });
+                }
+
+                // Render Input Summary
                 if (input) {
                     const contracts = ["Month-to-month", "One year", "Two year"];
                     const internet = ["DSL", "Fiber optic"];
 
                     document.getElementById('valGender').innerText = input.gender === 1 ? "Male" : "Female";
-                    document.getElementById('valSenior').innerText = input.senior_citizen === 1 ? "Yes" : "No";
-                    document.getElementById('valTenure').innerText = `${input.tenure} months`;
-                    document.getElementById('valCharges').innerText = `$${parseFloat(input.monthly_charges).toFixed(2)}`;
+                    document.getElementById('valSenior').innerText = input.senior_citizen === 1 ? "Yes (65+)" : "No (<65)";
+                    document.getElementById('valTenure').innerText = `${input.tenure} ${input.tenure === 1 ? 'Month' : 'Months'}`;
+                    document.getElementById('valCharges').innerText = `$${parseFloat(input.monthly_charges).toFixed(2)} / mo`;
                     document.getElementById('valContract').innerText = contracts[input.contract] || "Month-to-month";
                     document.getElementById('valInternet').innerText = internet[input.internet_service] || "DSL";
                 }
             } catch (e) {
-                console.error(e);
+                console.error("Render error:", e);
             }
         });
     </script>

@@ -91,3 +91,22 @@ def test_vercel_api_entrypoint():
     response = vercel_client.get("/health")
     assert response.status_code == 200
     assert response.json().get("status") == "online"
+
+
+def test_api_aliases():
+    res_health = client.get("/api/health")
+    assert res_health.status_code == 200
+    assert res_health.json().get("status") == "online"
+
+    data = {
+        "gender": 1,
+        "senior_citizen": 0,
+        "tenure": 12,
+        "monthly_charges": 65.0,
+        "contract": 0,
+        "internet_service": 0
+    }
+    res_predict = client.post("/api/predict", json=data)
+    assert res_predict.status_code == 200
+    assert "risk_percentage" in res_predict.json()
+

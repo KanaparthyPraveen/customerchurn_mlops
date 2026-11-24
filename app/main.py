@@ -139,6 +139,7 @@ def favicon():
 # ==========================================
 
 @app.post("/predict")
+@app.post("/api/predict")
 def predict(data: CustomerData):
     # Construct input dataframe
     features_raw = pd.DataFrame([{
@@ -272,6 +273,7 @@ def predict(data: CustomerData):
 # ==========================================
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     return {
         "status": "online",
